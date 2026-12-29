@@ -5,7 +5,7 @@ metadata:
   namespace: roboshop
 subjects:
 - kind: User
-  name: keshava #name is case sensitive
+  name: andekeshava #name is case sensitive
   apiGroup: rbac.authorization.k8s.io
 roleRef:
   # roleRef specifies the binding to a role / clusterRole
