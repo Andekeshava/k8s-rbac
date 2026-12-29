@@ -1,0 +1,84 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: catalogue
+  namespace: roboshop
+data:
+  MONGO_URL: "mongodb://mongodb:27017/catalogue"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogue
+  namespace: roboshop
+  labels:
+    project: roboshop
+    component: catalogue
+    tier: backend
+spec:
+  replicas: 1
+  selector:
+    matchLables:
+      project: roboshop
+      component: catalogue
+      tier: backend
+  template:
+    metadata:
+      labels:
+        project: roboshop
+        component: catalogue
+        tier: backend
+    spec:
+      containers:
+      - name: catalogue
+        image: keshava9100/catalogue:1.0.0
+        ports:
+        - name: liveness-port
+          containerPort: 8080
+        # This liveness prob will take 5min to start the application
+        startupProbes:
+          httpGet:
+            path: /health
+            port: liveness-port
+          failureThreshold: 1
+          periodSeconds: 10
+        # this prob is for restarting the pod if something is failed
+        livenessProbe:
+          httpsGet:
+            path: /health
+            port: liveness-port
+          failureThreshold: 1
+          periodSeconds: 10
+        # this readiness prob removes pod from service endpoint, if readiness is failed
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: liveness-port
+          failureThreshold: 1
+          periodSeconds: 10
+          initialDelaySeconds: 5 #after stratup, it waits for 5seconds
+        envFrom:
+        - configMapRef:
+            name: catalogue
+        resources:
+          cpu: "50m"
+          memory: "64Mi"
+        limits:
+          cpu: "75m"
+          memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogue
+  namespace: roboshop
+spec:
+  # this service will go and find the pods with the below selector labels
+  selector:
+    project: roboshop
+    component: catalogue
+    tier: backend
+  ports:
+  - protocol: TCP
+    port: 8080 #servicePort
+    targetPort: 8080 # containerPort
