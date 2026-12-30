@@ -16,7 +16,7 @@ accessConfig:
     #   type: STANDARD # optional Type
     #   kubernetesGroups: # optional Kubernetes groups
     #     - roboshop-eks-trainee # groups can used to give permissions via RBAC
-    - principalARN: arn:aws:iam::298363283580:group/roboshop-junior
+    - principalARN: arn:aws:iam::298363283580:user/andekeshava
       type: STANDARD # optional Type
-      kubernetesGroups:
-        - roboshop-junior # groups can used to give permissions via RBAC
+      kubernetesUsername:
+        - andekeshava # groups can used to give permissions via RBAC
